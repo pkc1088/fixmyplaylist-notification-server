@@ -16,3 +16,7 @@ application.yaml
 application.properties
 docker-compose.yml
 docker-compose-multi-instance.yml
+
+docs/
+.codex/
+AGENTS.md
