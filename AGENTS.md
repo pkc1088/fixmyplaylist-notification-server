@@ -35,7 +35,7 @@ project-root/
 - `docs/standards.md`: 코드 규칙, 모듈 경계 규칙, 환경 설정 규칙, 테스트 규칙
 - `docs/engineering-notes.md`: 함정이나 디버깅 지식, 알려진 한계, 의도된 단순화
 - `docs/operations.md`: 개발/빌드/검증 명령, 설정/배포/장애 시 확인 순서
-- `docs/contracts.md`: 엔드포인트, 외부 API의 상태 코드/에러 포맷 매핑, Kafka 이벤트 페이로드, DB 스키마, Qdrant 및 CSV 형식
+- `docs/contracts.md`: 엔드포인트, 외부 API 계약 및 상태 코드/에러 포맷 매핑, Kafka 이벤트 페이로드, DB 스키마, Monitoring 메트릭 계약
 - `docs/tracking/status.md`: 프로젝트의 전체 범위 대비 현재 위치, 완료 및 남은 기능 기록
 - `docs/tracking/decisions/`: 실제 트레이드오프가 있는 결정만 기록
 - `docs/tracking/findings.md`: 즉시 해결되지 않는 미해결 문제만 기록

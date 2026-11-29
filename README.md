@@ -15,7 +15,7 @@
 
 - **Language**: Java 17
 - **Framework**: Spring Boot 3.4
-- **Database**: MySQL 8.0
+- **Database**: MySQL 8.4
 - **Persistence**: Spring Data JPA, JPQL
 - **Message Broker**: Apache Kafka
 - **Infra**: Google Cloud Run, Cloud SQL, Confluent Cloud, Google Cloud Scheduler
@@ -73,7 +73,7 @@
 
 **Decision**:
 - Push 기반 아키텍처 전환: Micrometer Stackdriver Registry를 채택하여, 애플리케이션 내부에서 직접 Google Cloud Monitoring으로 지표를 Publish.
-- 멀티 인스턴스 충돌 방지: 동일 Time Series 전송 빈도 제한을 고려하여, GCP 메타데이터 서버에서 고유 인스턴스 ID를 조회해 Common Tag로 주입.
+- 멀티 인스턴스 충돌 방지: 동일 Time Series 전송 빈도 제한을 고려하여, 개별 인스턴스 ID를 Common Tag로 주입.
 - Startup Probe 웜업 전략: CPU가 보장되는 Startup Probe 단계에서 리소스 소모가 큰 초기 gRPC/TLS 통신 및 Metric Descriptor 생성을 선제적인 수행해 타임아웃을 방지.
 
 **Result**:
