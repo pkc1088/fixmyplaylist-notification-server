@@ -31,7 +31,7 @@ public class WarmupController {
     @GetMapping("/api/internal/warmup/{token}")
     public ResponseEntity<String> warmup(@PathVariable(value = "token", required = false) String token) {
 
-        log.info("[Noti Server Startup Probe] expected: [{}], received: [{}]", this.warmupSecret, token);
+        log.info("[Noti Server Startup Probe]");
 
         if (token == null || !token.equals(this.warmupSecret)) {
             log.warn("[Noti Server Startup Probe] Unauthorized warmup attempt.");

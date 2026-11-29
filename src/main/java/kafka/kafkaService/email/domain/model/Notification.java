@@ -63,7 +63,7 @@ public class Notification {
             throw new IllegalArgumentException("Notification eventId cannot be null or empty.");
         }
         if (userId == null || userId.isBlank() || userId.length() > MAX_USER_ID_LENGTH) {
-            throw new IllegalArgumentException("Notification eventId cannot be null or empty.");
+            throw new IllegalArgumentException("Notification userId cannot be null or empty.");
         }
         if (userEmail == null || userEmail.isBlank() || userEmail.length() > MAX_EMAIL_LENGTH) {
             throw new IllegalArgumentException("Notification userEmail cannot be null or empty.");
