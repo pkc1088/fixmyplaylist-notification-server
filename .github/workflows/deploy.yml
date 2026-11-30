@@ -9,6 +9,7 @@ on:
       - '.gitignore'
       - 'LICENSE'
       - 'src/main/resources/static/images/assets/**'
+      - .codex/**
   pull_request:
     types: [opened, synchronize, reopened]
     branches: [ "main" ]

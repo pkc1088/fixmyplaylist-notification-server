@@ -21,8 +21,8 @@ public class KafkaMessagePullAdapter implements MessagePullPort {
     private final ConsumerFactory<String, String> consumerFactory;
     private final ObjectMapper objectMapper;
     private final String topicName;
-
-    private static final int MAX_EMPTY_POLLS = 3;
+    private final Duration pollTimeout;
+    private final int maxEmptyPolls;
 
     // 콜백 실행
     @Override
@@ -46,11 +46,11 @@ public class KafkaMessagePullAdapter implements MessagePullPort {
 
         log.info("[Manual Polling Start...]");
 
-        while (emptyPollCount < MAX_EMPTY_POLLS) {
-            ConsumerRecords<String, String> records = consumer.poll(Duration.ofSeconds(3));
+        while (emptyPollCount < maxEmptyPolls) {
+            ConsumerRecords<String, String> records = consumer.poll(pollTimeout);
 
             if (records.isEmpty()) {
-                log.info("Poll returned empty. (Count: {}/{})", ++emptyPollCount, MAX_EMPTY_POLLS);
+                log.info("Poll returned empty. (Count: {}/{})", ++emptyPollCount, maxEmptyPolls);
                 continue;
             }
 
