@@ -27,6 +27,7 @@
 - `spring.datasource.*`: Cloud SQL MySQL 접속 URL과 계정 정보이다.
 - `spring.jpa.hibernate.ddl-auto`: 운영 환경은 반드시 `none`으로 유지하며 스키마 변경은 운영자가 수동 DDL로 적용한다.
 - `app.kafka.topic.recovery-completed`, `app.kafka.topic.recovery-dlq`: 수동 풀링 입력 토픽명과 DLQ 토픽명이다. 필수이며 기본값이 없다.
+- `app.kafka.poll.timeout`, `app.kafka.poll.max-empty-polls`: 수동 폴링 타임아웃과 연속 빈 폴링 종료 횟수이다. 선택 설정이며 기본값은 운영 기준(`3s`, `3`)이다(`application-test.yml`에서는 테스트 병목 완화를 위해 단축한다).
 - `spring.kafka.*`: Confluent Cloud Kafka 접속 정보(운영 SASL/TLS), 컨슈머 그룹 ID, `consumer.enable-auto-commit: false`(필수), `consumer.auto-offset-reset: earliest` 설정이다.
 - `management.stackdriver.metrics.export.*`, `management.metrics.tags.*`: Cloud Monitoring Push 활성화, 프로젝트 ID, 발행 주기, 타임아웃, 공통 태그(`env`, `service`) 설정이다.
 - `spring.profiles.active`: `prod`에서 Logstash JSON 출력과 `io.micrometer.stackdriver=ERROR` 억제가 적용된다.

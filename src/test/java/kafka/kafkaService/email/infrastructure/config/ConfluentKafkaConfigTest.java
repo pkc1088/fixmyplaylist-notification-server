@@ -14,6 +14,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.kafka.core.ConsumerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
 
+import java.time.Duration;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Tag("unit")
@@ -32,7 +34,7 @@ class ConfluentKafkaConfigTest {
     @DisplayName("recoveryCompletedTopic: KafkaMessagePullAdapter 구현체를 생성한다")
     void recoveryCompletedTopic_CreatesKafkaMessagePullAdapter() {
         MessagePullPort port = config.recoveryCompletedTopic(
-                "recovery.completed.event", consumerFactory, new ObjectMapper()
+                "recovery.completed.event", Duration.ofSeconds(3), 3, consumerFactory, new ObjectMapper()
         );
 
         assertThat(port).isInstanceOf(KafkaMessagePullAdapter.class);

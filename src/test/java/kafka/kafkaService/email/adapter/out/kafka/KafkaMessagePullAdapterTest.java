@@ -52,7 +52,7 @@ class KafkaMessagePullAdapterTest {
     @BeforeEach
     void setUp() {
         objectMapper = new ObjectMapper().findAndRegisterModules();
-        adapter = new KafkaMessagePullAdapter(consumerFactory, objectMapper, TOPIC);
+        adapter = new KafkaMessagePullAdapter(consumerFactory, objectMapper, TOPIC, Duration.ofSeconds(3), 3);
     }
 
     @Test
@@ -191,6 +191,26 @@ class KafkaMessagePullAdapterTest {
         int count = adapter.pullAndProcess(processor);
 
         assertThat(count).isZero();
+    }
+
+    @Test
+    @DisplayName("커스텀 폴링 설정: 주입된 pollTimeout과 maxEmptyPolls 기준으로 폴링하고 종료한다")
+    void pullAndProcess_UsesConfiguredPollTimeoutAndMaxEmptyPolls() {
+        Duration customTimeout = Duration.ofMillis(500);
+        KafkaMessagePullAdapter customAdapter = new KafkaMessagePullAdapter(
+                consumerFactory, objectMapper, TOPIC, customTimeout, 2
+        );
+        ConsumerRecords<String, String> empty = ConsumerRecords.empty();
+
+        given(consumerFactory.createConsumer()).willReturn(consumer);
+        given(consumer.poll(customTimeout)).willReturn(empty).willReturn(empty);
+
+        int count = customAdapter.pullAndProcess(processor);
+
+        assertThat(count).isZero();
+        verify(consumer, times(2)).poll(customTimeout);
+        verify(consumer, never()).commitSync();
+        verify(consumer).close();
     }
 
     private String sampleEventJson(String eventId) throws Exception {

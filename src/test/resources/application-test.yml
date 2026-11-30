@@ -21,6 +21,9 @@ app:
     topic:
       recovery-completed: dev.recovery.completed.event
       recovery-dlq: dev.recovery.dlq.event
+    poll:
+      timeout: 500ms
+      max-empty-polls: 3
 
 
 spring:

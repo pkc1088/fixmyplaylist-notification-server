@@ -51,7 +51,7 @@
 ### 테스트 규칙
 
 - 워크트리에 `application.yml`이 존재하지 않으므로 자동 검증 테스트는 스프링 부트 컨텍스트를 기동하지 않는 순수 단위 테스트로 작성한다.
-- `@SpringBootTest`처럼 애플리케이션 컨텍스트 기동이 필요한 테스트는 자동 검증 대상에 포함하지 않는다.
+- `@SpringBootTest`처럼 애플리케이션 컨텍스트 기동이 필요한 테스트는 에이전트의 자동 검증 대상에 포함하지 않는다.
 - 테스트 코드에서 Resend API, Confluent Cloud Kafka, Cloud SQL, GCP Cloud Monitoring, 실서버를 호출하지 않는다.
 - `domain` 단위 테스트는 Mockito 없이 순수 자바 객체로 작성한다.
 - `application.service` 단위 테스트는 `port.out` 인터페이스를 Mockito나 가짜 구현체로 대체한다.

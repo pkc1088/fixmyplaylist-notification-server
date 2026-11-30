@@ -12,6 +12,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.kafka.core.ConsumerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
 
+import java.time.Duration;
+
 @Slf4j
 @Configuration
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
@@ -20,10 +22,12 @@ public class ConfluentKafkaConfig {
     @Bean
     public MessagePullPort recoveryCompletedTopic(
             @Value("${app.kafka.topic.recovery-completed}") String topicName,
+            @Value("${app.kafka.poll.timeout:3s}") Duration pollTimeout,
+            @Value("${app.kafka.poll.max-empty-polls:3}") int maxEmptyPolls,
             ConsumerFactory<String, String> consumerFactory,
             ObjectMapper objectMapper
     ) {
-        return new KafkaMessagePullAdapter(consumerFactory, objectMapper, topicName);
+        return new KafkaMessagePullAdapter(consumerFactory, objectMapper, topicName, pollTimeout, maxEmptyPolls);
     }
 
     @Bean
