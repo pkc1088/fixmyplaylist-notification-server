@@ -43,7 +43,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         brokerProperties = { "listeners=PLAINTEXT://localhost:9092", "port=9092" },
         topics = {"recovery.completed.event", "recovery.dlq.event"}
 ) // 메모리에 가짜 카프카 브로커 띄우고 토픽 2개를 만듦
-class NotificationIntegrationTest {
+class NotificationLocalTest {
 
     @Autowired
     private MockMvc mockMvc;

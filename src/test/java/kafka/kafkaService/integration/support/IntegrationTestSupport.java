@@ -1,15 +1,23 @@
-package kafka.kafkaService.support;
+package kafka.kafkaService.integration.support;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.containers.KafkaContainer;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
 @SpringBootTest
+@AutoConfigureMockMvc
 @ActiveProfiles("test")
+@Import(KafkaTestTopicConfig.class)
 public abstract class IntegrationTestSupport {
 
     static MySQLContainer<?> mysql = new MySQLContainer<>("mysql:8.4.11")
@@ -41,5 +49,16 @@ public abstract class IntegrationTestSupport {
 
         // Kafka
         registry.add("spring.kafka.bootstrap-servers", kafka::getBootstrapServers);
+    }
+
+    @Autowired
+    protected MockMvc mockMvc;
+
+    @Autowired
+    protected JdbcTemplate jdbcTemplate;
+
+    @BeforeEach
+    protected void resetTestState() {
+        jdbcTemplate.execute("DELETE FROM notification_inbox");
     }
 }

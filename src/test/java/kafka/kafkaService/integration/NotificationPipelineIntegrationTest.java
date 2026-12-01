@@ -1,4 +1,4 @@
-package kafka.kafkaService.email.application.service;
+package kafka.kafkaService.integration;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -9,8 +9,7 @@ import kafka.kafkaService.email.application.port.out.DlqPort;
 import kafka.kafkaService.email.application.port.out.EmailPort;
 import kafka.kafkaService.email.application.port.out.dto.RecoveryCompletedEvent;
 import kafka.kafkaService.email.domain.model.Notification;
-import kafka.kafkaService.support.IntegrationTestSupport;
-import org.apache.kafka.clients.admin.NewTopic;
+import kafka.kafkaService.integration.support.IntegrationTestSupport;
 import org.apache.kafka.clients.consumer.Consumer;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
@@ -22,12 +21,8 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.annotation.Bean;
 import org.springframework.kafka.core.ConsumerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -57,12 +52,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @Tag("integration")
-@AutoConfigureMockMvc
-@TestPropertySource(properties = {
-        "spring.kafka.consumer.group-id=test-pipeline-group",
-        "app.kafka.topic.recovery-completed=test-pipeline.recovery-completed",
-        "app.kafka.topic.recovery-dlq=test-pipeline.recovery-dlq"
-})
 @DisplayName("Kafka -> MySQL Inbox -> Email -> DLQ 전체 알림 파이프라인 통합 테스트")
 class NotificationPipelineIntegrationTest extends IntegrationTestSupport {
 
@@ -74,9 +63,6 @@ class NotificationPipelineIntegrationTest extends IntegrationTestSupport {
 
     @Value("${notification.secret}")
     private String notificationSecret;
-
-    @Autowired
-    private MockMvc mockMvc;
 
     @Autowired
     private NotificationUseCase notificationUseCase;
@@ -101,29 +87,6 @@ class NotificationPipelineIntegrationTest extends IntegrationTestSupport {
 
     @MockitoSpyBean
     private DlqPort dlqPort;
-
-    @TestConfiguration
-    static class KafkaPipelineTopicConfig {
-        @Bean
-        public NewTopic testPipelineRecoveryTopic(
-                @Value("${app.kafka.topic.recovery-completed}") String topicName
-        ) {
-            return new NewTopic(topicName, 1, (short) 1);
-        }
-
-        @Bean
-        public NewTopic testPipelineDlqTopic(
-                @Value("${app.kafka.topic.recovery-dlq}") String dlqTopicName
-        ) {
-            return new NewTopic(dlqTopicName, 1, (short) 1);
-        }
-    }
-
-    @AfterEach
-    void tearDown() {
-        inboxRepository.deleteAllInBatch();
-        reset(emailPort, dlqPort);
-    }
 
     @Test
     @DisplayName("HTTP 트리거 E2E: Kafka 소비 -> MySQL 인박스 저장 -> 이메일 발송 -> SUCCESS/updated_at 갱신 및 메트릭 기록")
