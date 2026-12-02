@@ -1,11 +1,12 @@
-package kafka.kafkaService.email.adapter.out.persistence;
+package kafka.kafkaService.integration;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import kafka.kafkaService.email.adapter.out.persistence.NotificationInboxSdjRepository;
+import kafka.kafkaService.email.adapter.out.persistence.NotificationJpaEntity;
 import kafka.kafkaService.email.application.port.out.dto.RecoveryCompletedEvent;
 import kafka.kafkaService.email.application.service.InboxStateService;
 import kafka.kafkaService.email.domain.model.Notification;
-import kafka.kafkaService.support.IntegrationTestSupport;
-import org.junit.jupiter.api.AfterEach;
+import kafka.kafkaService.integration.support.IntegrationTestSupport;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -20,10 +21,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.reset;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.*;
 
 @Tag("integration")
 @DisplayName("MySQL 8.4 인박스 영속성·schema.sql 정합성·트랜잭션 및 @Retryable AOP 통합 테스트")
@@ -37,12 +35,6 @@ class InboxStatePersistenceIntegrationTest extends IntegrationTestSupport {
 
     @MockitoSpyBean
     private NotificationInboxSdjRepository inboxRepository;
-
-    @AfterEach
-    void tearDown() {
-        reset(inboxRepository);
-        inboxRepository.deleteAllInBatch();
-    }
 
     @Test
     @DisplayName("schema.sql 최대 컬럼 길이 및 UTF-8 JSON 저장 후 동일 eventId 재삽입 시 트랜잭션 오염 없이 false를 반환한다")

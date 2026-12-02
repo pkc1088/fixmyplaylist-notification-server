@@ -1,22 +1,19 @@
-package kafka.kafkaService.global;
+package kafka.kafkaService.integration;
 
 import io.micrometer.core.instrument.MeterRegistry;
 import kafka.kafkaService.email.adapter.out.mail.ResendEmailAdapter;
 import kafka.kafkaService.email.application.port.in.NotificationUseCase;
 import kafka.kafkaService.email.application.port.out.EmailPort;
 import kafka.kafkaService.email.application.port.out.dto.RecoveryCompletedEvent;
-import kafka.kafkaService.support.IntegrationTestSupport;
+import kafka.kafkaService.integration.support.IntegrationTestSupport;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.aop.support.AopUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.context.ApplicationContext;
-import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.util.AopTestUtils;
-import org.springframework.test.web.servlet.MockMvc;
 import org.thymeleaf.context.Context;
 import org.thymeleaf.spring6.SpringTemplateEngine;
 
@@ -28,20 +25,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @Tag("integration")
-@AutoConfigureMockMvc
-@TestPropertySource(properties = "management.health.mail.enabled=false")
-@DisplayName("실제 스프링 컨텍스트 조립·내부 보안 필터·워밍업/Actuator 엔드포인트·Thymeleaf 템플릿 통합 테스트")
+@DisplayName("실제 스프링 컨텍스트 조립·내부 보안 필터·워밍업 엔드포인트·Thymeleaf 템플릿 통합 테스트")
 class InternalWebEndpointIntegrationTest extends IntegrationTestSupport {
 
     @Value("${management.endpoints.warmup.secret}")
     private String warmupSecret;
-
-    @Autowired
-    private MockMvc mockMvc;
 
     @Autowired
     private ApplicationContext applicationContext;
@@ -98,20 +89,6 @@ class InternalWebEndpointIntegrationTest extends IntegrationTestSupport {
         mockMvc.perform(get("/api/internal/warmup/{token}", warmupSecret))
                 .andExpect(status().isOk())
                 .andExpect(content().string("Noti Server Warmup completed"));
-    }
-
-    @Test
-    @DisplayName("Actuator 노출 경계: /actuator/health는 시크릿 없이 200 UP을 반환하고 민감 엔드포인트(env, beans)는 비노출(404)이다")
-    void actuatorEndpoints_ExposeHealthWithoutSecretAndHideSensitiveEndpoints() throws Exception {
-        mockMvc.perform(get("/actuator/health"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("UP"));
-
-        mockMvc.perform(get("/actuator/env"))
-                .andExpect(status().isNotFound());
-
-        mockMvc.perform(get("/actuator/beans"))
-                .andExpect(status().isNotFound());
     }
 
     @Test

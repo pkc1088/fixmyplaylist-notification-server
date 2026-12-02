@@ -1,4 +1,4 @@
-package kafka.kafkaService.email.application.service;
+package kafka.kafkaService.integration;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import kafka.kafkaService.email.adapter.out.persistence.NotificationInboxSdjRepository;
@@ -8,16 +8,13 @@ import kafka.kafkaService.email.application.port.out.DlqPort;
 import kafka.kafkaService.email.application.port.out.EmailPort;
 import kafka.kafkaService.email.application.port.out.dto.RecoveryCompletedEvent;
 import kafka.kafkaService.email.domain.model.Notification;
-import kafka.kafkaService.support.IntegrationTestSupport;
-import org.apache.kafka.clients.admin.NewTopic;
+import kafka.kafkaService.integration.support.IntegrationTestSupport;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.annotation.Bean;
 import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
@@ -30,11 +27,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @Tag("integration")
-@TestPropertySource(properties = {
-        "spring.kafka.consumer.group-id=test-fatal-error-group",
-        "app.kafka.topic.recovery-completed=test-fatal-error.recovery-completed",
-        "app.kafka.topic.recovery-dlq=test-fatal-error.recovery-dlq"
-})
 @DisplayName("Verify Inbox idempotency after skipped commit and re-polling due to a fatal error")
 public class NotificationFatalErrorRetryIntegrationTest extends IntegrationTestSupport {
 
@@ -59,21 +51,8 @@ public class NotificationFatalErrorRetryIntegrationTest extends IntegrationTestS
     @MockitoBean(name = "resendEmailAdapter")
     private EmailPort emailPort;
 
-    @MockitoBean
+    @MockitoSpyBean
     private DlqPort dlqPort;
-
-    @TestConfiguration
-    static class KafkaTestTopicConfig {
-        @Bean
-        public NewTopic testRecoveryTopic(@Value("${app.kafka.topic.recovery-completed}") String topicName) {
-            return new NewTopic(topicName, 1, (short) 1);
-        }
-    }
-
-    @AfterEach
-    void tearDown() {
-        inboxRepository.deleteAllInBatch();
-    }
 
     @Test
     @DisplayName("Validate YAML integrity: enable-auto-commit must be disabled")
